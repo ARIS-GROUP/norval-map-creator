@@ -89,4 +89,12 @@ try {
             }
         }
     }
+} catch {
+    [Console]::CursorVisible = $true; Clear-Host
+    $log = Join-Path $env:TEMP 'norval_map_creator_error.txt'
+    ($_ | Out-String) + $_.ScriptStackTrace | Out-File $log -Encoding UTF8
+    Write-Host "
+   ERROR: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "   Details saved to $log" -ForegroundColor DarkGray
+    Read-Host '   Press Enter to close'
 } finally { [Console]::CursorVisible = $true }
