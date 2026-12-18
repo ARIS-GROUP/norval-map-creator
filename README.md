@@ -93,6 +93,8 @@ Install with `-Bridge`. Blender then watches the `_cmd_v3` folder next to the op
 
 - every `.py` file dropped there is run once, then renamed `.fait`;
 - the first line can describe the action: `# ACTION : short description`;
+- every script must carry the local token on one of its first 5 lines: `# TOKEN : <token>`. The token is created on first start in `%APPDATA%\NorvalMapCreator\bridge_token.txt`; a script without it is refused and never run (`NORVAL_BRIDGE_TOKEN_REQUIRED=0` turns this off, not recommended);
+- each command gets `<name>.result.json` (COMPLETED, FAILED, REJECTED or INTERRUPTED) and `_etat.json` mirrors `_etat.txt`;
 - the progress is written to `_journal.txt` and `_etat.txt` (`START`, then `OK` or `ERREUR`).
 
 `blender/bridge/keep_view.py` provides `sauver_vues()` and `restaurer_vues(v)`, so a script never moves the artist's viewport.

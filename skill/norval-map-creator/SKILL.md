@@ -15,7 +15,8 @@ Reference files in this folder, read them before modelling:
 
 ## 2. Command bridge
 - Write each script in a scratch folder, check its syntax, then copy it into `_cmd_v3` next to the map. One script at a time: wait until `_etat.txt` starts with the idle state before dropping the next one.
-- First line: `# ACTION : short description`. Read `_journal.txt` for `ERREUR` and fix before going on.
+- First line: `# ACTION : short description`. Second line: `# TOKEN : <token>` read from `%APPDATA%\NorvalMapCreator\bridge_token.txt` (never print it). Without it the script is refused.
+- Write the file as `name.py.tmp` then rename it to `name.py`. Read `name.result.json` (or `_journal.txt` for `ERREUR`) and fix before going on.
 - Every script starts with `exec(open(<keep_view.py>).read()); _v = sauver_vues()` and ends with `restaurer_vues(_v)`: never move the artist's viewport.
 - Save and copy the file (`<map>_avant_<step>.blend`) before any change. Archive into `99_Archives` instead of deleting.
 - Never touch Blender while the artist says they are working in it, unless they ask.
