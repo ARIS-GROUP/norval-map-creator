@@ -4,14 +4,14 @@ $ErrorActionPreference = 'Stop'
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path; $Repo = Split-Path -Parent $Here
 $Config  = Get-Content (Join-Path $Repo 'config.json') -Raw | ConvertFrom-Json
 $Blender = $Config.blender_exe
-$Maps    = $Config.maps_dir
+$MapsDir    = $Config.maps_dir
 $Modele  = Join-Path $Repo 'template\Template_Map_Norval.blend'
-New-Item -ItemType Directory -Force $Maps | Out-Null
+New-Item -ItemType Directory -Force $MapsDir | Out-Null
 $Host.UI.RawUI.WindowTitle = 'Norval Map Creator'
 
 function Get-MapList {
     # existing maps: the maps folder plus extra maps from config.json; never backups
-    $l = @(Get-ChildItem $Maps -Filter *.blend -File -ErrorAction SilentlyContinue)
+    $l = @(Get-ChildItem $MapsDir -Filter *.blend -File -ErrorAction SilentlyContinue)
     foreach ($e in @($Config.extra_maps)) { if ($e -and (Test-Path $e)) { $l += Get-Item $e } }
     @($l | Where-Object { $_.Name -notmatch '_avant_|autosave|\.blend\d' } | Sort-Object LastWriteTime -Descending)
 }
@@ -29,7 +29,7 @@ function New-MapPrompt {
     if (-not (Test-Path $Modele)) { Write-Host "   Template not found: $Modele" -ForegroundColor Red; Start-Sleep 3; return }
     $name = ((Read-Host '   Map name (letters, digits, underscores)').Trim() -replace '[^\w\-]', '_').Trim('_')
     if (-not $name) { return }
-    $target = Join-Path $Maps ($name + '.blend')
+    $target = Join-Path $MapsDir ($name + '.blend')
     if (Test-Path $target) { Write-Host "   A map named '$name' already exists." -ForegroundColor Red; Start-Sleep 2; return }
     Copy-Item $Modele $target
     Write-Host "   Map created: $target" -ForegroundColor Green; Start-Sleep 1
@@ -42,8 +42,8 @@ $sel = 0; $top = 0; $filtre = ''
 try {
     while ($true) {
         $all = Get-MapList
-        $maps = @($all | Where-Object { -not $filtre -or $_.BaseName -like "*$filtre*" })
-        if ($sel -ge $maps.Count) { $sel = [Math]::Max(0, $maps.Count - 1) }
+        $mapList = @($all | Where-Object { -not $filtre -or $_.BaseName -like "*$filtre*" })
+        if ($sel -ge $mapList.Count) { $sel = [Math]::Max(0, $mapList.Count - 1) }
         $H = [Console]::WindowHeight; $W = [Console]::WindowWidth
         $listH = [Math]::Max(3, $H - 14)
         if ($sel -lt $top) { $top = $sel }; if ($sel -ge $top + $listH) { $top = $sel - $listH + 1 }
@@ -53,21 +53,21 @@ try {
         Write-At ($W - 26) 2 'Blender' 'DarkGray'
         Write-At 2 3 ('=' * ($W - 4)) 'DarkCyan'
         Write-At 3 5 ("Search : " + $filtre + "_") 'White'
-        Write-At ($W - 30) 5 ("{0} of {1} maps" -f $maps.Count, $all.Count) 'DarkGray'
+        Write-At ($W - 30) 5 ("{0} of {1} maps" -f $mapList.Count, $all.Count) 'DarkGray'
         Write-At 2 6 ('-' * ($W - 4)) 'DarkGray'
         for ($r = 0; $r -lt $listH; $r++) {
             $i = $top + $r; $y = 7 + $r
-            if ($i -ge $maps.Count) { Write-At 3 $y ''; continue }
-            $m = $maps[$i]
+            if ($i -ge $mapList.Count) { Write-At 3 $y ''; continue }
+            $m = $mapList[$i]
             $ligne = ("  {0,-34} {1,10}   {2:yyyy-MM-dd HH:mm}" -f $m.BaseName, (Format-Size $m.Length), $m.LastWriteTime)
             if ($i -eq $sel) { Write-At 3 $y ('> ' + $ligne) 'Black' 'Cyan' } else { Write-At 3 $y ('  ' + $ligne) 'Gray' }
         }
-        if (-not $maps.Count) { Write-At 5 7 '(no map matches the search)' 'DarkGray' }
-        if ($maps.Count -gt $listH) { Write-At ($W - 14) (7 + $listH - 1) ("{0}-{1}" -f ($top + 1), [Math]::Min($top + $listH, $maps.Count)) 'DarkGray' }
+        if (-not $mapList.Count) { Write-At 5 7 '(no map matches the search)' 'DarkGray' }
+        if ($mapList.Count -gt $listH) { Write-At ($W - 14) (7 + $listH - 1) ("{0}-{1}" -f ($top + 1), [Math]::Min($top + $listH, $mapList.Count)) 'DarkGray' }
         $yd = 7 + $listH + 1
         Write-At 2 $yd ('-' * ($W - 4)) 'DarkGray'
-        if ($maps.Count) {
-            $m = $maps[$sel]
+        if ($mapList.Count) {
+            $m = $mapList[$sel]
             Write-At 3 ($yd + 1) ("Map      : " + $m.BaseName) 'White'
             Write-At 3 ($yd + 2) ("Path     : " + $m.FullName) 'DarkGray'
             Write-At 3 ($yd + 3) (("Size     : {0}     Modified : {1:yyyy-MM-dd HH:mm}" -f (Format-Size $m.Length), $m.LastWriteTime)) 'DarkGray'
@@ -76,14 +76,14 @@ try {
         $k = [Console]::ReadKey($true)
         switch ($k.Key) {
             'UpArrow'   { if ($sel -gt 0) { $sel-- } }
-            'DownArrow' { if ($sel -lt $maps.Count - 1) { $sel++ } }
+            'DownArrow' { if ($sel -lt $mapList.Count - 1) { $sel++ } }
             'PageUp'    { $sel = [Math]::Max(0, $sel - $listH) }
-            'PageDown'  { $sel = [Math]::Min([Math]::Max(0, $maps.Count - 1), $sel + $listH) }
+            'PageDown'  { $sel = [Math]::Min([Math]::Max(0, $mapList.Count - 1), $sel + $listH) }
             'Home'      { $sel = 0 }
-            'End'       { $sel = [Math]::Max(0, $maps.Count - 1) }
+            'End'       { $sel = [Math]::Max(0, $mapList.Count - 1) }
             'Escape'    { if ($filtre) { $filtre = '' } else { Clear-Host; exit } }
             'Backspace' { if ($filtre.Length) { $filtre = $filtre.Substring(0, $filtre.Length - 1); $sel = 0 } }
-            'Enter'     { if ($maps.Count) { Clear-Host; Write-Host "`n   Opening $($maps[$sel].BaseName)..." -ForegroundColor Green; Open-Map $maps[$sel].FullName; exit } }
+            'Enter'     { if ($mapList.Count) { Clear-Host; Write-Host "`n   Opening $($mapList[$sel].BaseName)..." -ForegroundColor Green; Open-Map $mapList[$sel].FullName; exit } }
             default {
                 if (($k.Modifiers -band [ConsoleModifiers]::Control) -and $k.Key -eq 'N') { New-MapPrompt; [Console]::CursorVisible = $false }
                 elseif ($k.KeyChar -match '[\w\- ]') { $filtre += $k.KeyChar; $sel = 0 }
