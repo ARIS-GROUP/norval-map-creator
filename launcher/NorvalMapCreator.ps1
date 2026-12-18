@@ -18,13 +18,13 @@ function Get-MapList {
 function Format-Size($b) { if ($b -ge 1GB) { '{0:N2} GB' -f ($b / 1GB) } elseif ($b -ge 1MB) { '{0:N1} MB' -f ($b / 1MB) } else { '{0:N0} KB' -f ($b / 1KB) } }
 function Open-Map($path) { Start-Process $Blender -ArgumentList ('"' + $path + '"') }
 function Write-At($x, $y, $text, $fg = 'Gray', $bg = $null) {
-    [Console]::SetCursorPosition($x, $y)
+    [Console]::Write("$([char]27)[$($y + 1);$($x + 1)H")
     $w = [Math]::Max(0, [Console]::WindowWidth - $x - 1)
     $t = if ($text.Length -gt $w) { $text.Substring(0, $w) } else { $text.PadRight($w) }
     if ($bg) { Write-Host $t -NoNewline -ForegroundColor $fg -BackgroundColor $bg } else { Write-Host $t -NoNewline -ForegroundColor $fg }
 }
 function New-MapPrompt {
-    [Console]::CursorVisible = $true; Clear-Host
+    [Console]::CursorVisible = $true; [Console]::Write("$([char]27)[H$([char]27)[2J")
     Write-Host ''; Write-Host '   NEW MAP' -ForegroundColor Cyan; Write-Host '   from Template_Map_Norval' -ForegroundColor DarkGray; Write-Host ''
     if (-not (Test-Path $Modele)) { Write-Host "   Template not found: $Modele" -ForegroundColor Red; Start-Sleep 3; return }
     $name = ((Read-Host '   Map name (letters, digits, underscores)').Trim() -replace '[^\w\-]', '_').Trim('_')
@@ -38,6 +38,7 @@ function New-MapPrompt {
 
 $sel = 0; $top = 0; $filtre = ''
 [Console]::CursorVisible = $false
+$ESC = [char]27; [Console]::Write("$ESC[?1049h")
 try {
     while ($true) {
         $all = Get-MapList
@@ -46,7 +47,7 @@ try {
         $H = [Console]::WindowHeight; $W = [Console]::WindowWidth
         $listH = [Math]::Max(3, $H - 14)
         if ($sel -lt $top) { $top = $sel }; if ($sel -ge $top + $listH) { $top = $sel - $listH + 1 }
-        Clear-Host
+        [Console]::Write("$ESC[H$ESC[2J")
         Write-At 2 1 ('=' * ($W - 4)) 'DarkCyan'
         Write-At 3 2 'NORVAL MAP CREATOR' 'Cyan'
         Write-At ($W - 26) 2 'Blender' 'DarkGray'
@@ -97,4 +98,4 @@ try {
    ERROR: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host "   Details saved to $log" -ForegroundColor DarkGray
     Read-Host '   Press Enter to close'
-} finally { [Console]::CursorVisible = $true }
+} finally { [Console]::CursorVisible = $true; [Console]::Write("$([char]27)[?1049l") }
