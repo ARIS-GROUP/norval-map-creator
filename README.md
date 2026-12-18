@@ -16,7 +16,7 @@ A map launcher, a zoned template, a Blender panel and a command bridge for AI ag
 
 ## ✨ Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | 🚀 **Map launcher** | A terminal menu: search your maps, open one, or create a new one from the template. |
 | 🧱 **Map template** | A ready-to-use `.blend` with four zones (Z1 to Z4), sub-collections per zone and an empty ground per zone. |
@@ -27,9 +27,9 @@ A map launcher, a zoned template, a Blender panel and a command bridge for AI ag
 
 ## 📋 Requirements
 
-- 🪟 Windows 10 or 11, PowerShell 5.1 or later
-- 🟠 Blender 4.2 or later (tested with Blender 5.3)
-- 🎮 Optional: Unreal Engine 5 with the Lyra sample, to export the reference mannequin
+- Windows 10 or 11, PowerShell 5.1 or later
+- Blender 4.2 or later (tested with Blender 5.3)
+- Optional: Unreal Engine 5 with the Lyra sample, to export the reference mannequin
 
 ---
 
@@ -140,7 +140,7 @@ Scale convention: 1 Blender unit = 1 m = 100 Unreal units (cm).
 
 Install with `-Bridge`. Blender then watches the `_cmd_v3` folder next to the open `.blend` file (or `NORVAL_BRIDGE_DIR` if set).
 
-| | |
+| Topic | How it works |
 |---|---|
 | 📄 **Scripts** | Each `.py` file dropped there runs once, then is renamed `.fait`. Write it as `name.py.tmp`, then rename it to `name.py`. |
 | 🏷️ **Action line** | The first line can describe the action: `# ACTION : short description`. |
