@@ -109,7 +109,7 @@ The **Request this texture** button writes the request to `texture_requests.md`,
 launcher/NorvalMapCreator.ps1   terminal menu
 install.ps1                     installer
 blender/norval_startup.py       Blender startup loader
-blender/norval_map_creator/     panel modules (zones, contours, texturing)
+blender/norval_map_creator/     panel modules (zones, contours, texturing, ui: unified collapsible panel)
 blender/bridge/                 command bridge and keep_view
 template/Template_Map_Norval.blend
 skill/norval-map-creator/       AI agent skill
