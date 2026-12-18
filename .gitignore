@@ -1,0 +1,6 @@
+﻿config.json
+maps/
+*.blend1
+_cmd_v3/
+texture_requests.md
+__pycache__/
