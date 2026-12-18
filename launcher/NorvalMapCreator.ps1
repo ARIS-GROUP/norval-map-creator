@@ -21,14 +21,22 @@ function Open-Map($path) { Start-Process $Blender -ArgumentList ('"' + $path + '
 while ($true) {
     Clear-Host
     Write-Host ''
-    Write-Host '  NORVAL MAP CREATOR  |  Blender' -ForegroundColor Cyan
-    Write-Host '  ----------------------------------------------' -ForegroundColor DarkGray
+    Write-Host '  ==============================================================' -ForegroundColor DarkCyan
+    Write-Host '   NORVAL MAP CREATOR' -ForegroundColor Cyan
+    Write-Host '   Blender' -ForegroundColor DarkGray
+    Write-Host '  ==============================================================' -ForegroundColor DarkCyan
+    Write-Host ''
+    Write-Host '   MAPS' -ForegroundColor White
     $maps = @(Get-Maps)
-    if (-not $maps.Count) { Write-Host '  (no map yet)' -ForegroundColor DarkGray }
+    if (-not $maps.Count) { Write-Host '   (no map yet)' -ForegroundColor DarkGray }
     for ($i = 0; $i -lt $maps.Count; $i++) {
-        Write-Host ("  {0,2}. " -f ($i + 1)) -NoNewline -ForegroundColor Yellow
-        Write-Host ("{0,-32}" -f $maps[$i].BaseName) -NoNewline
-        Write-Host (" modified {0:yyyy-MM-dd HH:mm}" -f $maps[$i].LastWriteTime) -ForegroundColor DarkGray
+        $c = $maps[$i]
+        $taille = if ($c.Length -ge 1GB) { '{0:N2} GB' -f ($c.Length / 1GB) } elseif ($c.Length -ge 1MB) { '{0:N1} MB' -f ($c.Length / 1MB) } else { '{0:N0} KB' -f ($c.Length / 1KB) }
+        Write-Host ("  {0,2}  " -f ($i + 1)) -NoNewline -ForegroundColor Black -BackgroundColor Yellow
+        Write-Host ("  {0}" -f $c.BaseName) -ForegroundColor White
+        Write-Host ("       Path     : {0}" -f $c.FullName) -ForegroundColor DarkGray
+        Write-Host ("       Size     : {0,-12} Modified : {1:yyyy-MM-dd HH:mm}" -f $taille, $c.LastWriteTime) -ForegroundColor DarkGray
+        Write-Host ''
     }
     Write-Host ''
     Write-Host '   N. ' -NoNewline -ForegroundColor Green; Write-Host 'New map (from template)'
